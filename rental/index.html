@@ -1,179 +1,962 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-	<meta charset="UTF-8">
-	<title>Rental</title>
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<link rel="stylesheet" href="css/bootstrap-grid.min.css">
-	<link rel="stylesheet" href="css/jquery.fancybox.min.css">
-	<link rel="stylesheet" href="css/slick.css">
-	<link rel="stylesheet" href="css/fontawesome.min.css">
-	<link rel="stylesheet" href="css/style.css">
-	<link rel="stylesheet" href="css/media.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Forest — двери из массива</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F8F6F2; --paper:#FFFFFF; --ink:#24201B; --muted:#857F76; --line:#E6E1D8;
+  --dark:#2A231C; --dark2:#1C1712; --accent:#8A6A48; --cream:#EFE8DC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1280px;margin:0 auto;padding:0 40px}
+h1,h2,h3,.serif{font-family:Lora,Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h2{font-size:44px;line-height:1.15}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:60px;padding:0 34px;font-size:16px;font-weight:500;border:1px solid transparent;transition:.25s}
+.btn-light{background:#fff;color:var(--ink)}
+.btn-light:hover{background:var(--cream)}
+.btn-dark{background:var(--dark);color:#fff}
+.btn-dark:hover{background:#3d332a}
+.btn-line{border-color:var(--ink);color:var(--ink);background:transparent}
+.btn-line:hover{background:var(--ink);color:#fff}
+.btn-ghost{border-color:rgba(255,255,255,.7);color:#fff;background:transparent}
+.btn-ghost:hover{background:#fff;color:var(--ink)}
+.link{display:inline-flex;gap:8px;align-items:center;font-weight:500;font-size:15px}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* header */
+header{position:fixed;left:0;right:0;top:0;z-index:50;transition:background .35s,color .35s,box-shadow .35s;color:#fff}
+header.solid{background:rgba(248,246,242,.94);backdrop-filter:blur(12px);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.hd{height:84px;display:flex;align-items:center;gap:44px}
+.logo{font-family:Lora,serif;font-size:26px;font-weight:600;letter-spacing:.12em}
+nav{display:flex;gap:24px;font-size:14px;white-space:nowrap}
+.hd .call{white-space:nowrap}
+@media (max-width:1250px){nav{gap:16px;font-size:13px}.hd{gap:28px}}
+nav a{opacity:.85}
+nav a:hover{opacity:1}
+.hd .sp{flex:1}
+.hd .call{height:44px;padding:0 18px;font-size:14px;border:1px solid currentColor;display:inline-flex;align-items:center;gap:8px}
+
+/* hero (sticky, scroll-driven 3D) */
+.hero{position:relative;height:320vh;background:var(--dark2)}
+.hero-stage{position:sticky;top:0;height:100vh;overflow:hidden}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero-text{position:absolute;left:0;right:0;top:0;bottom:0;pointer-events:none}
+.hero-text .wrap{height:100%;display:flex;flex-direction:column;justify-content:center}
+.hero h1{font-size:76px;line-height:1.05;color:#fff;max-width:720px;margin-bottom:26px}
+.hero p{color:rgba(255,255,255,.78);font-size:19px;max-width:470px;margin-bottom:40px}
+.hero .btn{pointer-events:auto;align-self:flex-start}
+.scrollhint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);color:rgba(255,255,255,.75);font-size:13px;letter-spacing:.14em;text-transform:uppercase;display:flex;flex-direction:column;align-items:center;gap:12px}
+.scrollhint i{width:1px;height:46px;background:linear-gradient(#fff,transparent);animation:drip 1.8s infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.hero-caption{text-shadow:0 2px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.4);position:absolute;right:40px;bottom:40px;color:#fff;font-family:Lora,serif;font-size:30px;text-align:right;opacity:0;max-width:420px;line-height:1.2}
+.hero-progress{position:absolute;left:40px;bottom:44px;display:flex;align-items:center;gap:16px;color:rgba(255,255,255,.8);font-size:14px}
+.hero-progress b{display:block;width:120px;height:1.5px;background:rgba(255,255,255,.25);position:relative;overflow:hidden}
+.hero-progress b i{position:absolute;inset:0;background:#fff;transform-origin:left;transform:scaleX(0)}
+
+/* features */
+.features{background:var(--bg);border-bottom:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:repeat(4,1fr);gap:30px;padding:64px 0}
+.feat div{display:flex;gap:18px;align-items:flex-start}
+.feat .ic{width:52px;height:52px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;background:#fff}
+.feat b{display:block;font-family:Lora,serif;font-weight:400;font-size:19px;line-height:1.3;margin-bottom:8px}
+.feat span{color:var(--muted);font-size:15px}
+
+section{padding:110px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:48px;gap:30px}
+
+/* collections (live 3D cards) */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.card{cursor:pointer}
+.card .pic{position:relative;aspect-ratio:302/424;background:linear-gradient(180deg,#EFEBE4,#E2DBCF);overflow:hidden;margin-bottom:22px}
+.card canvas{width:100%;height:100%;display:block}
+.card .tag{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.85);font-size:12px;padding:5px 10px;letter-spacing:.06em;text-transform:uppercase}
+.card .try{position:absolute;left:14px;right:14px;bottom:14px;background:var(--dark);color:#fff;text-align:center;padding:12px;font-size:14px;transform:translateY(70px);transition:.35s}
+.card:hover .try{transform:none}
+.card h3{font-size:21px;margin-bottom:8px}
+.card p{color:var(--muted);font-size:15px;max-width:240px}
+
+/* configurator */
+.conf-sec{background:var(--dark);color:#F1EBE1;padding:110px 0}
+.conf{display:grid;grid-template-columns:1.35fr 1fr;gap:56px;align-items:stretch}
+.conf-view{position:relative;height:680px;background:radial-gradient(ellipse at 50% 40%,#4a3f34 0%,#2a231c 70%);cursor:grab}
+.conf-view:active{cursor:grabbing}
+#confCanvas{width:100%;height:100%;display:block}
+.conf-hint{position:absolute;left:24px;top:22px;font-size:13px;color:rgba(255,255,255,.7);display:flex;gap:10px;align-items:center;pointer-events:none}
+.conf-hint i{width:28px;height:28px;border:1px solid rgba(255,255,255,.4);border-radius:50%;display:grid;place-items:center;font-style:normal;animation:sw 2.4s ease-in-out infinite}
+@keyframes sw{0%,100%{transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.conf-tools{position:absolute;right:20px;bottom:20px;display:flex;gap:10px}
+.conf-tools button{height:46px;padding:0 18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:14px;backdrop-filter:blur(6px)}
+.conf-tools button:hover{background:rgba(255,255,255,.22)}
+.conf-panel h2{color:#fff;margin-bottom:16px}
+.conf-panel>p{color:#BDB2A3;margin-bottom:34px}
+.opt-group{margin-bottom:30px}
+.opt-group h4{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#A89C8B;font-weight:500;margin-bottom:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg button{height:50px;background:transparent;border:1px solid #4f453a;color:#E8E0D3;font-size:15px;text-align:left;padding:0 16px;transition:.2s}
+.seg button.on{background:#F1EBE1;color:var(--ink);border-color:#F1EBE1}
+.swatches{display:flex;gap:12px;flex-wrap:wrap}
+.sw{width:46px;height:46px;border-radius:50%;border:2px solid transparent;outline:1px solid #5a4f43;outline-offset:2px;padding:0}
+.sw.on{outline:2px solid #fff}
+.swname{margin-top:12px;color:#CFC5B6;font-size:14px}
+.conf-sum{border-top:1px solid #4a4036;padding-top:24px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+.conf-sum span{color:#BDB2A3;font-size:14px}
+.conf-sum b{display:block;color:#fff;font-family:Lora,serif;font-weight:400;font-size:21px}
+
+/* individual */
+.indiv{position:relative;background:var(--dark2);color:#fff;padding:0;overflow:hidden}
+.indiv .wrap{position:relative;z-index:2;min-height:466px;display:flex;flex-direction:column;justify-content:center}
+.indiv h2{font-size:56px;margin-bottom:20px}
+.indiv p{color:rgba(255,255,255,.75);font-size:19px;margin-bottom:38px;max-width:490px}
+.indiv .btn{align-self:flex-start}
+#woodBand{position:absolute;right:0;top:0;width:58%;height:100%}
+.indiv:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--dark2) 42%,rgba(28,23,18,.6) 62%,rgba(28,23,18,0) 85%);z-index:1}
+
+/* tour */
+.tour{display:grid;grid-template-columns:300px 1fr;gap:30px}
+.tour-list{display:flex;flex-direction:column;gap:10px}
+.tour-list button{background:#fff;border:1px solid var(--line);text-align:left;padding:18px 20px;transition:.2s}
+.tour-list button b{display:block;font-family:Lora,serif;font-weight:400;font-size:19px;margin-bottom:4px}
+.tour-list button span{font-size:14px;color:var(--muted)}
+.tour-list button.on{background:var(--dark);border-color:var(--dark);color:#fff}
+.tour-list button.on span{color:#BDB2A3}
+.tour-view{position:relative;height:560px;background:#ddd;cursor:grab;overflow:hidden}
+.tour-view:active{cursor:grabbing}
+#tourCanvas{width:100%;height:100%;display:block}
+.tour-badge{position:absolute;left:20px;top:20px;background:rgba(255,255,255,.9);padding:9px 14px;font-size:13px;display:flex;gap:8px;align-items:center;pointer-events:none}
+.tour-badge i{width:8px;height:8px;border-radius:50%;background:#d0453a;animation:pl 1.4s infinite}
+@keyframes pl{50%{opacity:.25}}
+.tour-tip{position:absolute;right:20px;bottom:20px;background:rgba(36,32,27,.82);color:#fff;padding:10px 14px;font-size:13px;pointer-events:none}
+
+/* about */
+.about{display:grid;grid-template-columns:1fr 452px;gap:70px;align-items:center}
+.about p{color:var(--muted);font-size:19px;margin:26px 0 34px;max-width:760px}
+.stats{display:flex;gap:90px;margin-top:46px}
+.stats b{display:block;font-family:Lora,serif;font-weight:400;font-size:46px;line-height:1.1}
+.stats span{color:var(--muted);font-size:15px}
+.about-pic{height:412px;position:relative;overflow:hidden}
+#aboutCanvas{width:100%;height:100%;display:block}
+
+/* coop + footer */
+.coop{position:relative;background:var(--dark);color:#fff;padding:64px 0;overflow:hidden}
+.coop h2{font-size:42px;margin-bottom:12px}
+.coop p{color:rgba(255,255,255,.75);font-size:18px;margin-bottom:34px}
+.coop .btns{display:flex;gap:16px}
+footer{padding:50px 0 24px;border-top:1px solid var(--line)}
+.ft{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1.2fr;gap:30px}
+.ft h5{font-family:Lora,serif;font-weight:400;font-size:17px;margin-bottom:16px}
+.ft a{display:block;color:var(--muted);font-size:15px;margin-bottom:8px}
+.ft .tel{font-size:20px;color:var(--ink);font-weight:500}
+.copy{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:44px;padding-top:22px;font-size:13.5px;color:var(--muted)}
+
+@media (max-width:900px){
+  .wrap{padding:0 16px}
+  nav,.hd .call span{display:none}
+  .hero h1{font-size:40px}
+  .hero-text{background:linear-gradient(180deg,rgba(21,17,13,.15) 0%,rgba(21,17,13,.78) 55%,rgba(21,17,13,.15) 100%)}
+  .hero-text .wrap{justify-content:flex-end;padding-bottom:110px}
+  .hero-caption{left:16px;right:16px;bottom:90px;font-size:22px;text-align:left}
+  .hero-progress{left:16px}
+  .feat,.cards{grid-template-columns:1fr 1fr}
+  .conf,.tour,.about{grid-template-columns:1fr}
+  .conf-view{height:460px}
+  .tour-list{flex-direction:row;overflow-x:auto}
+  .tour-list button{min-width:200px}
+  .tour-view{height:420px}
+  h2,.indiv h2{font-size:34px}
+  .stats{gap:30px}
+  .ft{grid-template-columns:1fr 1fr}
+  .coop .btns{flex-direction:column}
+  #woodBand{width:100%;opacity:.35}
+}
+
+#loader{position:fixed;inset:0;z-index:100;background:#1C1712;color:#F1EBE1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;transition:opacity .8s,visibility .8s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .logo{font-size:34px}
+#loader .lb{width:220px;height:1.5px;background:rgba(255,255,255,.18);overflow:hidden}
+#loader .lb i{display:block;height:100%;background:#F1EBE1;transform-origin:left;transform:scaleX(0);transition:transform .3s}
+#loader span{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#A89C8B}
+</style>
 </head>
 <body>
-	<header>
-		<div class="header__top">
-			<div class="container">
-				<div class="row">
-					<div class="header__top-logo col-md-5th">
-						<a href="/">
-							<img src="image/logo.png" alt="Логотип">
-						</a>
-					</div>
-					<div class="header__top-contacts col-md-5th">
-						<i class="header__top-contacts-icon fas fa-map-marker-alt"></i>
-						<div class="header__top-contacts-item">
-							<p>300000, Московская обл, Московский р-н, г. Химки, ул. Донбасская, д. 75</p>
-						</div>
-					</div>
-					<div class="header__top-contacts col-md-5th">
-						<i class="header__top-contacts-icon fas fa-envelope"></i>
-						<div class="header__top-contacts-item">
-							<a href="mailto:info@yandex.ru">info@yandex.ru</a>
-							<a href="mailto:admin@yandex.ru">admin@yandex.ru</a>
-						</div>
-					</div>
-					<div class="header__top-contacts col-md-5th">
-						<i class="header__top-contacts-icon  fas fa-phone-alt"></i>
-						<div class="header__top-contacts-item strong">
-							<a href="tel:+7 (495) 999-99-99">+7 (495) 999-99-99</a>
-							<a href="tel:+7 (495) 999-99-99">+7 (495) 999-99-99</a>
-						</div>
-					</div>
-					<div class="header__top-callback col-md-5th">
-						<a data-fancybox data-src="#callback" href="javascript:;">Обратный звонок</a>
-					</div>
-				</div>
-			</div>
-		</div>
-		<div class="header__bottom">
-			<div class="container">
-				<nav>
-					<ul>
-						<li><a href="#">Услуги</a></li>
-						<li><a href="#">О компании</a></li>
-						<li><a href="#">Прайс-лист</a></li>
-						<li><a href="#">Фотогалерея</a></li>
-						<li><a href="#">Вакансии</a></li>
-						<li><a href="#">Статьи</a></li>
-						<li><a href="#">Акции</a></li>
-						<li><a href="#">Контакты</a></li>
-					</ul>
-				</nav>
-				<div class="header__burger"></div>
-				<a class="callback-phone" data-fancybox data-src="#callback" href="javascript:;">Обратный звонок</a>
-			</div>
-		</div>
-	</header>
-	<div class="main-slider">
-		<div class="main-slider__item">
-			<img src="image/main-slider-min.jpg" alt="Аренда спецтехники">
-			<div class="main-slider__item-info">
-				<h2 class="main-slider__item-title">Аренда спецтехники</h2>
-			</div>
-		</div>
-		<div class="main-slider__item">
-			<img src="image/main-slider-min.jpg" alt="Аренда спецтехники">
-			<div class="main-slider__item-info">
-				<h2 class="main-slider__item-title">Аренда спецтехники</h2>
-			</div>
-		</div>
-	</div>
-	<div class="news">
-		<div class="container">
-			<div class="news__title">
-				<h3>Новости</h3>
-			</div>
-			<div class="row">
-				<div class="col-lg-4 col-md-6 news__card">
-					<div class="news__item-wrap">
-						<div class="news__card-img">
-							<img src="image/card-min.jpg" alt="Заголовок">
-						</div>
-						<p class="news__card-title">Заголовок</p>
-						<p class="news__card-desc">Душа моя озарена неземной радостью, как эти чудесные весенние утра, которыми я наслаждаюсь от всего сердца. Я совсем один и блаженствую в здешнем краю, словно созданном для таких, как я</p>
-						<div class="news__card-info">
-							<span class="news__card-info-date">26.02.2020</span>
-							<a href="#">Подробнее</a>
-						</div>
-					</div>
-				</div>
-				<div class="col-lg-4 col-md-6 news__card">
-					<div class="news__item-wrap">
-						<div class="news__card-img">
-							<img src="image/card-min.jpg" alt="Заголовок">
-						</div>
-						<p class="news__card-title">Заголовок</p>
-						<p class="news__card-desc">Душа моя озарена неземной радостью, как эти чудесные весенние утра, которыми я наслаждаюсь от всего сердца. Я совсем один и блаженствую в здешнем краю, словно созданном для таких, как я</p>
-						<div class="news__card-info">
-							<span class="news__card-info-date">26.02.2020</span>
-							<a href="#">Подробнее</a>
-						</div>
-					</div>
-				</div>
-				<div class="col-lg-4 col-md-6 news__card">
-					<div class="news__item-wrap">
-						<div class="news__card-img">
-							<img src="image/card-min.jpg" alt="Заголовок">
-						</div>
-						<p class="news__card-title">Заголовок</p>
-						<p class="news__card-desc">Душа моя озарена неземной радостью, как эти чудесные весенние утра, которыми я наслаждаюсь от всего сердца. Я совсем один и блаженствую в здешнем краю, словно созданном для таких, как я</p>
-						<div class="news__card-info">
-							<span class="news__card-info-date">26.02.2020</span>
-							<a href="#">Подробнее</a>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<footer>
-		<div class="container">
-			<div class="row">
-				<div class="footer__item-lnk col-md-6">
-					<p class="footer__copyright">© 2020 ООО "SeoProduction"</p>
-					<div class="footer__page">
-						<a href="#">Политика конфиденциальности</a>
-						<a href="#">Карта сайта</a>
-					</div>
-				</div>
-				<div class="col-md-6">
-					<p class="footer__locat"><span>Адрес:</span> 300000, Московская область, Московский район, г. Химки , ул. Донбасская, д. 75</p>
-					<div class="footer__contacts row">
-						<div class="footer__contacts-tel col-md-6">
-							<span>Тел:</span>
-							<a href="tel:+7 (495) 999-99-99">+7 (495) 999-99-99</a>
-							<a href="tel:+7 (495) 999-99-99">+7 (495) 999-99-99</a>
-						</div>
-						<div class="footer__contacts-mail col-md-6">
-							<span>Email:</span>
-							<a href="mailto:info@yandex.ru ">info@yandex.ru</a>
-							<a href="mailto:info@yandex.ru ">info@yandex.ru</a>
-						</div>
-					</div>
-					<p class="footer__working-hours"><span>Режим работы:</span>пн-пт с 8:00 до 20:00 </p>
-				</div>
-			</div>
-		</div>
-	</footer>
-	
-	<div id="callback">
-		<p class="callback__title">Обратный звонок</p>
-		<form class="callback__form">
-			<input class="callback__name" type="name" placeholder="Имя *" style="text-transform: capitalize;" required>
-			<input type="tel" data-mask="+7(000) 000_00_00" placeholder="Телефон *" required>
-			<p class="callback__confidentiality">Нажимая отправить, вы соглашаетесь с информацией о конфиденциальности</p>
-			<div class="callback__btn">
-				<button>Отправить</button>
-			</div>
-		</form>
-	</div>
+<div id="loader"><div class="logo">FOREST</div><div class="lb"><i id="loaderBar"></i></div><span>Загружаем материалы</span></div>
 
-	<script src="js/plugins/jq.min.js"></script>
-	<script src="js/plugins/jquery.fancybox.min.js"></script>
-	<script src="js/plugins/jquery.mask.min.js"></script>
-	<script src="js/plugins/slick.min.js"></script>
-	<script src="js/main.js"></script>
+<header id="hd">
+  <div class="wrap hd">
+    <a class="logo" href="#">FOREST</a>
+    <nav><a href="#collections">Каталог ▾</a><a href="#collections">Коллекции</a><a href="#about">О компании</a><a href="#about">Производство</a><a href="#tour">Где купить</a><a href="#coop">Дизайнерам</a><a href="#coop">Дилерам</a><a href="#footer">Контакты</a></nav>
+    <div class="sp"></div>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <a class="call" href="#footer"><span>Заказать звонок</span> ↗</a>
+  </div>
+</header>
+
+<!-- 1. HERO: scroll opens the door, camera walks through -->
+<section class="hero" id="hero" style="padding:0">
+  <div class="hero-stage">
+    <canvas id="heroCanvas"></canvas>
+    <div class="hero-text" id="heroText"><div class="wrap">
+      <h1>Двери, которые создают пространство</h1>
+      <p>Натуральное дерево. Современный дизайн. Собственное производство с&nbsp;1995 года</p>
+      <a class="btn btn-light" href="#collections">Перейти в каталог</a>
+    </div></div>
+    <div class="hero-caption" id="heroCap">Откройте дверь&nbsp;— <br>и&nbsp;пространство меняется</div>
+    <div class="hero-progress"><span id="heroNum">01 / 03</span><b><i id="heroBar"></i></b></div>
+    <div class="scrollhint" id="scrollHint">Листайте<i></i></div>
+  </div>
+</section>
+
+<div class="features"><div class="wrap feat">
+  <div class="reveal"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24201B" stroke-width="1.4"><path d="M3 21V9l5 3V9l5 3V5h4l1 16z"/></svg></span><p><b>Собственное производство</b><span>с 1995 года</span></p></div>
+  <div class="reveal"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24201B" stroke-width="1.4"><path d="M5 19C5 9 11 5 20 4c-1 9-5 15-15 15zM5 19l8-8"/></svg></span><p><b>Натуральные материалы</b><span>массив, шпон, эмаль</span></p></div>
+  <div class="reveal"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24201B" stroke-width="1.4"><path d="M4 20h16M6 20V4h12v16M6 8h12"/></svg></span><p><b>Индивидуальные решения</b><span>нестандартные размеры</span></p></div>
+  <div class="reveal"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24201B" stroke-width="1.4"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/></svg></span><p><b>Широкая дилерская сеть</b><span>по всей России</span></p></div>
+</div></div>
+
+<!-- 2. COLLECTIONS: live 3D doors -->
+<section id="collections">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Популярные коллекции</h2><a class="link" href="#configurator">Смотреть все →</a></div>
+    <div class="cards">
+      <div class="card reveal" data-model="classic"><div class="pic"><span class="tag">3D</span><canvas></canvas><div class="try">Покрутить в 3D</div></div><h3>Классика</h3><p>Традиции в современном исполнении</p></div>
+      <div class="card reveal" data-model="modern"><div class="pic"><span class="tag">3D</span><canvas></canvas><div class="try">Покрутить в 3D</div></div><h3>Современные</h3><p>Минимализм и актуальные решения</p></div>
+      <div class="card reveal" data-model="hidden"><div class="pic"><span class="tag">3D</span><canvas></canvas><div class="try">Покрутить в 3D</div></div><h3>Скрытые двери</h3><p>Единое пространство без границ</p></div>
+      <div class="card reveal" data-model="veneer"><div class="pic"><span class="tag">3D</span><canvas></canvas><div class="try">Покрутить в 3D</div></div><h3>Натуральный шпон</h3><p>Природная текстура в интерьере</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. CONFIGURATOR -->
+<section class="conf-sec" id="configurator">
+  <div class="wrap conf">
+    <div class="conf-view reveal" id="confView">
+      <canvas id="confCanvas"></canvas>
+      <div class="conf-hint"><i>↔</i>Потяните, чтобы повернуть дверь</div>
+      <div class="conf-tools"><button id="btnOpen">Открыть дверь</button><button id="btnClose">Крупный план</button><button id="btnReset">Вид спереди</button></div>
+    </div>
+    <div class="conf-panel reveal">
+      <h2>Соберите свою дверь</h2>
+      <p>Выберите модель и&nbsp;отделку&nbsp;— дверь обновится сразу. Покрутите её, откройте и&nbsp;посмотрите с&nbsp;обеих сторон.</p>
+      <div class="opt-group"><h4>Модель</h4>
+        <div class="seg" id="optModel">
+          <button data-v="classic" class="on">Классика</button><button data-v="modern">Современная</button>
+          <button data-v="hidden">Скрытая</button><button data-v="veneer">Шпон</button>
+        </div></div>
+      <div class="opt-group"><h4>Отделка</h4>
+        <div class="swatches" id="optFinish"></div><div class="swname" id="finishName"></div></div>
+      <div class="opt-group"><h4>Фурнитура</h4>
+        <div class="swatches" id="optHandle"></div></div>
+      <div class="conf-sum"><div><span>Ваша дверь</span><b id="sumText">Классика · ольха натуральная</b></div><a class="btn btn-light" href="#footer" style="height:52px;padding:0 22px">Узнать цену</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. INDIVIDUAL -->
+<section class="indiv">
+  <canvas id="woodBand"></canvas>
+  <div class="wrap">
+    <h2 class="reveal">Индивидуальные решения</h2>
+    <p class="reveal">Изготовим двери по&nbsp;вашим размерам и&nbsp;проекту</p>
+    <a class="btn btn-light reveal" href="#configurator">Узнать подробнее</a>
+  </div>
+</section>
+
+<!-- 5. INTERIORS: mini 3D tour -->
+<section id="tour">
+  <div class="wrap">
+    <div class="sec-head reveal"><h2>Интерьеры с&nbsp;нашими дверями</h2><a class="link" href="#tour">Смотреть все →</a></div>
+    <div class="tour">
+      <div class="tour-list reveal" id="tourList">
+        <button class="on" data-i="0"><b>Скандинавский</b><span>Белая эмаль · светлый дуб</span></button>
+        <button data-i="1"><b>Классика</b><span>Ольха · тёплые стены</span></button>
+        <button data-i="2"><b>Лофт</b><span>Графит · бетон</span></button>
+        <button data-i="3"><b>Скрытая дверь</b><span>Под цвет стены</span></button>
+      </div>
+      <div class="tour-view reveal" id="tourView">
+        <canvas id="tourCanvas"></canvas>
+        <div class="tour-badge"><i></i>3D-тур по&nbsp;комнате</div>
+        <div class="tour-tip">Потяните, чтобы осмотреться · нажмите на&nbsp;дверь</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. ABOUT -->
+<section id="about" style="padding-top:0">
+  <div class="wrap about">
+    <div>
+      <h2 class="reveal">О компании Forest</h2>
+      <p class="reveal">Мы производим межкомнатные двери из&nbsp;массива ольхи и&nbsp;сосны с&nbsp;1995 года. Сочетаем традиции деревообработки, современные технологии и&nbsp;актуальный дизайн.</p>
+      <a class="btn btn-line reveal" href="#about">Подробнее о компании</a>
+      <div class="stats reveal">
+        <div><b data-count="1995" data-plain="1">1995</b><span>год основания</span></div>
+        <div><b data-count="50" data-suf="+">50+</b><span>моделей в каталоге</span></div>
+        <div><b data-count="200" data-suf="+">200+</b><span>партнёров по России</span></div>
+      </div>
+    </div>
+    <div class="about-pic reveal"><canvas id="aboutCanvas"></canvas></div>
+  </div>
+</section>
+
+<section class="coop" id="coop">
+  <div class="wrap">
+    <h2 class="reveal">Сотрудничество с&nbsp;дизайнерами и&nbsp;дилерами</h2>
+    <p class="reveal">Выгодные условия, поддержка на&nbsp;всех этапах, маркетинговые материалы</p>
+    <div class="btns reveal"><a class="btn btn-ghost" href="#coop">Дизайнерам ↗</a><a class="btn btn-light" href="#coop">Дилерам ↗</a></div>
+  </div>
+</section>
+
+<footer id="footer">
+  <div class="wrap">
+    <div class="ft">
+      <div><div class="logo" style="font-size:24px;margin-bottom:10px">FOREST</div><a>Двери, которые создают пространство</a></div>
+      <div><h5>Каталог</h5><a>Коллекции</a><a>Межкомнатные двери</a><a>Скрытые двери</a><a>Нестандартные размеры</a></div>
+      <div><h5>О компании</h5><a>О компании</a><a>Производство</a><a>Сертификаты</a><a>Проекты</a></div>
+      <div><h5>Дилерам</h5><a>Дизайнерам</a><a>Где купить</a><a>Новости</a><a>Статьи</a></div>
+      <div><h5>Контакты</h5><a class="tel">+7 (499) 123-45-67</a><a>info@forest-doors.ru</a></div>
+    </div>
+    <div class="copy"><span>© 2026 Forest. Все права защищены</span><span>Политика конфиденциальности &nbsp;&nbsp; Карта сайта</span></div>
+  </div>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const DPR_MAX = Math.min(window.devicePixelRatio || 1, 1.5);
+let DPR = DPR_MAX; // lowered automatically on slow devices
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const smooth = t => t * t * (3 - 2 * t);
+const range = (p, a, b) => clamp((p - a) / (b - a));
+const V2 = THREE.Vector2, V3 = THREE.Vector3;
+
+/* ================= assets (Poly Haven, CC0) ================= */
+const PH = 'https://dl.polyhaven.org/file/ph-assets/';
+const TEX_IDS = ['teak_veneer', 'coated_pine', 'natural_walnut_veneer', 'white_oak_veneer', 'herringbone_parquet', 'laminate_floor_02', 'painted_plaster_wall', 'concrete_wall_008', 'plastered_wall_02'];
+const HDRS = { studio: 'brown_photostudio_02', room: 'lythwood_room' };
+const MODELS = {"sofa_02": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/sofa_02/sofa_02_1k.gltf", "inc": {"textures/sofa_02_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_diff_1k.jpg", "textures/sofa_02_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_arm_1k.jpg", "textures/sofa_02_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/sofa_02/sofa_02_nor_gl_1k.jpg", "sofa_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/sofa_02/sofa_02.bin"}}, "coffee_table_round_01": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coffee_table_round_01/coffee_table_round_01_1k.gltf", "inc": {"textures/coffee_table_round_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coffee_table_round_01/coffee_table_round_01_diff_1k.jpg", "textures/coffee_table_round_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coffee_table_round_01/coffee_table_round_01_arm_1k.jpg", "coffee_table_round_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coffee_table_round_01/coffee_table_round_01.bin", "textures/coffee_table_round_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coffee_table_round_01/coffee_table_round_01_nor_gl_1k.jpg"}}, "potted_plant_02": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/potted_plant_02/potted_plant_02_1k.gltf", "inc": {"textures/potted_plant_02_leaves_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_diff_1k.jpg", "potted_plant_02.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/potted_plant_02/potted_plant_02.bin", "textures/potted_plant_02_pot_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_rough_1k.jpg", "textures/potted_plant_02_leaves_rough_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_rough_1k.jpg", "textures/potted_plant_02_pot_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_diff_1k.jpg", "textures/potted_plant_02_leaves_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_leaves_nor_gl_1k.jpg", "textures/potted_plant_02_pot_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/potted_plant_02/potted_plant_02_pot_nor_gl_1k.jpg"}}, "modern_arm_chair_01": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/modern_arm_chair_01/modern_arm_chair_01_1k.gltf", "inc": {"textures/modern_arm_chair_01_pillow_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_nor_gl_1k.jpg", "textures/modern_arm_chair_01_legs_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_nor_gl_1k.jpg", "textures/modern_arm_chair_01_pillow_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_arm_1k.jpg", "textures/modern_arm_chair_01_legs_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_diff_1k.jpg", "textures/modern_arm_chair_01_legs_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_legs_arm_1k.jpg", "modern_arm_chair_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/modern_arm_chair_01/modern_arm_chair_01.bin", "textures/modern_arm_chair_01_pillow_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/modern_arm_chair_01/modern_arm_chair_01_pillow_diff_1k.jpg"}}, "hanging_picture_frame_01": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/hanging_picture_frame_01/hanging_picture_frame_01_1k.gltf", "inc": {"textures/hanging_picture_frame_01_artwork_roughness_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_artwork_roughness_1k.jpg", "hanging_picture_frame_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/hanging_picture_frame_01/hanging_picture_frame_01.bin", "textures/hanging_picture_frame_01_artwork_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_artwork_diff_1k.jpg", "textures/hanging_picture_frame_01_artwork_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_artwork_nor_gl_1k.jpg", "textures/hanging_picture_frame_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_arm_1k.jpg", "textures/hanging_picture_frame_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_nor_gl_1k.jpg", "textures/hanging_picture_frame_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/hanging_picture_frame_01/hanging_picture_frame_01_diff_1k.jpg"}}, "ceramic_vase_01": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/ceramic_vase_01/ceramic_vase_01_1k.gltf", "inc": {"textures/ceramic_vase_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_vase_01/ceramic_vase_01_nor_gl_1k.jpg", "textures/ceramic_vase_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_vase_01/ceramic_vase_01_diff_1k.jpg", "textures/ceramic_vase_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/ceramic_vase_01/ceramic_vase_01_arm_1k.jpg", "ceramic_vase_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/ceramic_vase_01/ceramic_vase_01.bin"}}, "side_table_01": {"url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/side_table_01/side_table_01_1k.gltf", "inc": {"side_table_01.bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/side_table_01/side_table_01.bin", "textures/side_table_01_diff_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/side_table_01/side_table_01_diff_1k.jpg", "textures/side_table_01_nor_gl_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/side_table_01/side_table_01_nor_gl_1k.jpg", "textures/side_table_01_arm_1k.jpg": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/side_table_01/side_table_01_arm_1k.jpg"}}};
+const URLMAP = {};
+for (const m of Object.values(MODELS)) { const base = m.url.slice(0, m.url.lastIndexOf('/') + 1); for (const [k, v] of Object.entries(m.inc)) URLMAP[base + k] = v; }
+
+const loaderEl = document.getElementById('loader'), barEl = document.getElementById('loaderBar');
+let total = 0, done = 0;
+const tick = () => { done++; barEl.style.transform = `scaleX(${done / total})`; };
+const IMG = {};
+function loadImg(url) { total++; return new Promise(res => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { tick(); res(im); }; im.onerror = () => { tick(); res(null); }; im.src = url; }); }
+const BASE = {}; // one THREE.Texture per image -> clones share GPU upload
+function baseTex(id, kind) {
+  const k = id + '_' + kind; if (BASE[k] !== undefined) return BASE[k];
+  const img = IMG[k]; if (!img) return BASE[k] = null;
+  const t = new THREE.Texture(img); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+  if (kind === 'diff') t.colorSpace = THREE.SRGBColorSpace;
+  return BASE[k] = t;
+}
+function tex(id, kind, rx = 1, ry = 1, rot = false) {
+  const b = baseTex(id, kind); if (!b) return null;
+  const t = b.clone(); t.repeat.set(rx, ry); if (rot) { t.center.set(.5, .5); t.rotation = Math.PI / 2; } return t;
+}
+function pbr(id, rx, ry, o = {}) {
+  const P = THREE.MeshStandardMaterial;
+  const m = new P({ map: tex(id, 'diff', rx, ry, o.rot), normalMap: tex(id, 'nor_gl', rx, ry, o.rot), roughnessMap: tex(id, 'rough', rx, ry, o.rot), color: o.color || '#ffffff', roughness: o.rough ?? 1, normalScale: new V2(o.ns ?? 1, o.ns ?? 1) });
+  if (!m.map) m.color.set(o.fallback || '#b48a62');
+  return m;
+}
+let HDR = {};
+const MODEL = {};
+async function preload() {
+  const jobs = [];
+  for (const id of TEX_IDS) for (const kind of ['diff', 'nor_gl', 'rough'])
+    jobs.push(loadImg(`${PH}Textures/jpg/1k/${id}/${id}_${kind}_1k.jpg`).then(im => IMG[id + '_' + kind] = im));
+  const rgbe = new RGBELoader();
+  for (const [k, id] of Object.entries(HDRS)) { total++; jobs.push(rgbe.loadAsync(`${PH}HDRIs/hdr/1k/${id}_1k.hdr`).then(t => { t.mapping = THREE.EquirectangularReflectionMapping; HDR[k] = t; }).catch(() => { }).finally(tick)); }
+  const gm = new THREE.LoadingManager(); gm.setURLModifier(u => URLMAP[u] || u);
+  const gl = new GLTFLoader(gm);
+  for (const [k, m] of Object.entries(MODELS)) { total++; jobs.push(gl.loadAsync(m.url).then(g => { g.scene.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; } }); MODEL[k] = g.scene; }).catch(() => { }).finally(tick)); }
+  await Promise.all(jobs);
+}
+function model(k, { h, w } = {}) {
+  const g = new THREE.Group(); if (!MODEL[k]) return g;
+  const s = MODEL[k].clone(true); const b = new THREE.Box3().setFromObject(s), size = b.getSize(new V3()), c = b.getCenter(new V3());
+  let sc = 1; if (h) sc = h / size.y; if (w) sc = w / size.x;
+  s.scale.setScalar(sc); s.position.set(-c.x * sc, -b.min.y * sc, -c.z * sc); g.add(s); return g;
+}
+
+/* ================= finishes ================= */
+const FIN = {
+  alder:    { name: 'Ольха натуральная', swatch: '#C98F5E', tex: 'teak_veneer', rot: true, color: '#f3dcc4', rough: .8, cc: .25 },
+  pine:     { name: 'Сосна медовая', swatch: '#A8682C', tex: 'coated_pine', rot: true, color: '#ffffff', rough: 1, cc: .3 },
+  walnut:   { name: 'Орех тёмный', swatch: '#5A3A26', tex: 'natural_walnut_veneer', rot: true, color: '#9c6b47', rough: .85, cc: .3 },
+  oak:      { name: 'Дуб беленый', swatch: '#CDBFA8', tex: 'white_oak_veneer', rot: false, color: '#f6ead9', rough: .9, cc: .12 },
+  white:    { name: 'Белая эмаль', swatch: '#F3F0EA', plain: '#EDEAE4', rough: .42, cc: .45 },
+  graphite: { name: 'Графит', swatch: '#3B3B3D', plain: '#2d2e30', rough: .5, cc: .35 },
+};
+const HANDLES = {
+  brass:  { name: 'Латунь', color: '#C9A266', metal: 1, rough: .26 },
+  black:  { name: 'Чёрный матовый', color: '#191919', metal: .5, rough: .55 },
+  chrome: { name: 'Хром', color: '#e4e5e7', metal: 1, rough: .1 },
+};
+// rx, ry = texture repeats over the face (≈ metres, textures cover ~1 m)
+function finMat(fid, rx = 1, ry = 1) {
+  const f = FIN[fid];
+  if (f.plain) return new THREE.MeshStandardMaterial({ color: f.plain, roughness: f.rough});
+  return pbr(f.tex, rx, ry, { rot: f.rot, color: f.color, rough: f.rough, clearcoat: f.cc, ccr: .4, ns: .7, fallback: f.swatch });
+}
+const handleMat = hid => { const h = HANDLES[hid]; return new THREE.MeshStandardMaterial({ color: h.color, metalness: h.metal, roughness: h.rough }); };
+
+/* ================= geometry helpers ================= */
+function rbox(w, h, d, mat, x = 0, y = 0, z = 0, r = 0.004) {
+  const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.1, h / 2.1, d / 2.1)), mat);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m;
+}
+function plainBox(w, h, d, mat, x = 0, y = 0, z = 0) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; }
+function raisedPanel(w, h, mat) {
+  const s = new THREE.Shape(); const bw = .022; const a = w / 2 - bw, b = h / 2 - bw;
+  s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, b); s.lineTo(-a, b); s.closePath();
+  const g = new THREE.ExtrudeGeometry(s, { depth: .002, bevelEnabled: true, bevelThickness: .007, bevelSize: bw, bevelSegments: 3, curveSegments: 2 });
+  const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; return m;
+}
+function leverHandle(mat) {
+  const g = new THREE.Group();
+  const roseP = [new V2(0, 0), new V2(.029, 0), new V2(.03, .003), new V2(.027, .009), new V2(.013, .012), new V2(.0095, .016), new V2(0, .016)];
+  const rose = new THREE.Mesh(new THREE.LatheGeometry(roseP, 40), mat); rose.rotation.x = Math.PI / 2; g.add(rose);
+  const curve = new THREE.CatmullRomCurve3([new V3(0, 0, .014), new V3(0, 0, .044), new V3(-.016, 0, .058), new V3(-.07, -.003, .062), new V3(-.13, -.009, .058)]);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 48, .0088, 18, false), mat));
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(.0088, 18, 12), mat); cap.position.set(-.13, -.009, .058); g.add(cap);
+  const key = new THREE.Mesh(new THREE.LatheGeometry([new V2(0, 0), new V2(.018, 0), new V2(.018, .003), new V2(.014, .006), new V2(0, .006)], 32), mat); key.rotation.x = Math.PI / 2; key.position.y = -.1; g.add(key);
+  const hole = new THREE.Mesh(new THREE.BoxGeometry(.004, .012, .002), new THREE.MeshStandardMaterial({ color: '#0b0b0b' })); hole.position.set(0, -.1, .0065); g.add(hole);
+  g.traverse(o => o.isMesh && (o.castShadow = true));
+  return g;
+}
+
+/* ================= door builder ================= */
+const LW = 0.8, LH = 2.0, LT = 0.04;
+function buildDoor(model, fid, hid, { casing = true, wallColor = '#e9e4dc', wallT = .11 } = {}) {
+  const group = new THREE.Group();
+  const pivot = new THREE.Group(); pivot.position.set(-LW / 2, 0, 0); group.add(pivot);
+  const leaf = new THREE.Group(); leaf.position.set(LW / 2, LH / 2, 0); pivot.add(leaf);
+  const hm = handleMat(hid);
+  const wood = model === 'veneer' && FIN[fid].plain ? 'oak' : fid;
+  const paint = new THREE.MeshStandardMaterial({ color: wallColor, roughness: .7});
+  const leafMat = model === 'hidden' ? paint : finMat(wood, LW, LH);
+  leaf.add(rbox(LW, LH, LT, leafMat, 0, 0, 0, .005));
+
+  if (model === 'classic') {
+    const pm = FIN[wood].plain ? finMat(wood) : pbr(FIN[wood].tex, 1, 1, { rot: FIN[wood].rot, color: FIN[wood].color, rough: FIN[wood].rough, clearcoat: FIN[wood].cc, ns: .7 });
+    const mould = finMat(wood, .3, 1);
+    const panels = [[-0.19, 0.5, 0.27, 0.74], [0.19, 0.5, 0.27, 0.74], [-0.19, -0.43, 0.27, 0.92], [0.19, -0.43, 0.27, 0.92]];
+    for (const s of [1, -1]) for (const [x, y, w, h] of panels) {
+      const p = raisedPanel(w, h, pm); p.position.set(x, y, s * (LT / 2 + .001)); if (s < 0) p.rotation.y = Math.PI; leaf.add(p);
+      const t = .016, d = .01, z = s * (LT / 2 + d / 2 - .002);
+      leaf.add(rbox(w + 2 * t, t, d, mould, x, y + h / 2 + t / 2, z, .004), rbox(w + 2 * t, t, d, mould, x, y - h / 2 - t / 2, z, .004));
+      leaf.add(rbox(t, h, d, mould, x - w / 2 - t / 2, y, z, .004), rbox(t, h, d, mould, x + w / 2 + t / 2, y, z, .004));
+    }
+  } else if (model === 'modern') {
+    const alu = new THREE.MeshStandardMaterial({ color: '#b9b9b6', metalness: 1, roughness: .32 });
+    const glass = new THREE.MeshStandardMaterial({ color: '#e4ecec', roughness: .25, metalness: 0, transparent: true, opacity: .62 });
+    for (const s of [1, -1]) {
+      for (const y of [-0.52, -0.18, 0.16]) leaf.add(rbox(LW - .1, .006, .004, alu, -.07, y, s * (LT / 2 + .001), .002));
+      leaf.add(rbox(.14, 1.52, .004, alu, .22, .08, s * (LT / 2 + .0005), .002));
+    }
+    const gl = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.5, LT + .004), glass); gl.position.set(.22, .08, 0); leaf.add(gl);
+  } else if (model === 'veneer') {
+    // book-matched veneer: two halves with mirrored grain
+    for (const s of [1, -1]) for (const hx of [-1, 1]) {
+      const vm = finMat(wood, .4, LH); if (vm.map) { vm.map.offset.x = hx > 0 ? .37 : 0; }
+      const p = rbox(LW / 2 - .002, LH - .004, .002, vm, hx * LW / 4, 0, s * (LT / 2 + .001), .001); leaf.add(p);
+    }
+  } else if (model === 'hidden') {
+    const alu = new THREE.MeshStandardMaterial({ color: '#9a9b9c', metalness: 1, roughness: .35 });
+    leaf.add(plainBox(LW + .012, LH + .012, LT - .01, alu));
+  }
+  // handles
+  const hx = LW / 2 - .075, hy = -.03;
+  if (model === 'veneer') {
+    for (const s of [1, -1]) {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(.0115, .0115, .9, 28), hm); bar.position.set(hx - .01, hy + .05, s * (LT / 2 + .052)); bar.castShadow = true; leaf.add(bar);
+      for (const dy of [-.34, .34]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .052, 16), hm); st.rotation.x = Math.PI / 2; st.position.set(hx - .01, hy + .05 + dy, s * (LT / 2 + .026)); st.castShadow = true; leaf.add(st); }
+    }
+  } else if (model === 'hidden') {
+    for (const s of [1, -1]) { const k = rbox(.018, .15, .012, hm, hx, hy, s * (LT / 2 + .006), .004); leaf.add(k); }
+  } else {
+    for (const s of [1, -1]) { const l = leverHandle(hm); l.position.set(hx, hy, s * LT / 2); if (s < 0) l.rotation.y = Math.PI; if (s < 0) l.scale.x = -1; leaf.add(l); }
+  }
+  // barrel hinges
+  for (const y of [.22, 1.06, 1.8]) {
+    const hg = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .11, 20), model === 'hidden' ? new THREE.MeshStandardMaterial({ color: '#888', metalness: 1, roughness: .4 }) : hm);
+    hg.position.set(-.002, y, LT / 2 - .002); hg.castShadow = true; pivot.add(hg);
+    const tip = new THREE.Mesh(new THREE.SphereGeometry(.008, 14, 8), hg.material); tip.position.set(-.002, y + .057, LT / 2 - .002); pivot.add(tip);
+  }
+  // jamb + casing (наличники) with rounded profile
+  if (casing && model !== 'hidden') {
+    const cm = finMat(model === 'modern' ? fid : wood, .3, 2.2);
+    const jamb = .03, cw = .075, depth = wallT;
+    group.add(rbox(jamb, LH + jamb, depth, cm, -LW / 2 - jamb / 2 - .002, (LH + jamb) / 2, 0, .003));
+    group.add(rbox(jamb, LH + jamb, depth, cm, LW / 2 + jamb / 2 + .002, (LH + jamb) / 2, 0, .003));
+    group.add(rbox(LW + 2 * jamb + .004, jamb, depth, cm, 0, LH + jamb / 2 + .002, 0, .003));
+    for (const s of [1, -1]) {
+      const z = s * (depth / 2 + .009);
+      group.add(rbox(cw, LH + jamb + cw, .018, cm, -LW / 2 - jamb - cw / 2 + .012, (LH + jamb + cw) / 2, z, .007));
+      group.add(rbox(cw, LH + jamb + cw, .018, cm, LW / 2 + jamb + cw / 2 - .012, (LH + jamb + cw) / 2, z, .007));
+      group.add(rbox(LW + 2 * jamb + 2 * cw - .024, cw, .018, cm, 0, LH + jamb + cw / 2 + .002, z, .007));
+    }
+  }
+  return { group, pivot };
+}
+
+/* ================= renderer / post ================= */
+function makeRenderer(canvas, { alpha = false, keep = false, exposure = 1 } = {}) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha, preserveDrawingBuffer: keep, powerPreference: 'high-performance' });
+  r.setPixelRatio(DPR); r.outputColorSpace = THREE.SRGBColorSpace;
+  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = exposure;
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
+  return r;
+}
+function envFrom(renderer, key) {
+  const pm = new THREE.PMREMGenerator(renderer);
+  return HDR[key] ? pm.fromEquirectangular(HDR[key]).texture : null;
+}
+function makePost(R, S, cam, { ao = true, bloom = 0 } = {}) {
+  const c = new EffectComposer(R); c.addPass(new RenderPass(S, cam));
+  let gtao = null;
+  if (ao) { gtao = new GTAOPass(S, cam, 512, 512); gtao.updateGtaoMaterial({ radius: .35, distanceExponent: 1.4, thickness: 1, scale: 1, samples: 16 }); gtao.blendIntensity = .9; c.addPass(gtao); }
+  if (bloom) c.addPass(new UnrealBloomPass(new V2(512, 512), bloom, .55, .92));
+  c.addPass(new OutputPass());
+  c.ao = gtao;
+  return c;
+}
+function fit(R, cam, el, comp) {
+  const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return false;
+  if (R.domElement.width !== Math.round(w * DPR) || R.domElement.height !== Math.round(h * DPR)) {
+    R.setPixelRatio(DPR); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+    if (comp) { comp.setPixelRatio(DPR); comp.setSize(w, h); }
+    R.shadowMap.needsUpdate = true;
+    return true;
+  }
+  return false;
+}
+// Render-on-demand: fast plain render while things move, expensive AO/bloom pass once when everything settles.
+function painter(R, S, cam, comp) {
+  let lastMove = -1e9, settled = false;
+  return function paint(moving, now, shadows = false) {
+    if (shadows) R.shadowMap.needsUpdate = true;
+    if (moving) { lastMove = now; settled = false; if (comp.ao) comp.ao.enabled = false; comp.render(); stats.draws++; return; }
+    if (!settled && now - lastMove > 160) { settled = true; if (comp.ao) comp.ao.enabled = true; comp.render(); stats.draws++; }
+  };
+}
+// warm-up under the loading screen: compiles every shader variant and uploads all textures once
+function warmComp(R, comp) { R.shadowMap.needsUpdate = true; comp.render(); if (comp.ao) { comp.ao.enabled = false; comp.render(); comp.ao.enabled = true; } }
+const stats = { draws: 0 };
+const visible = new Map();
+const io = new IntersectionObserver(es => es.forEach(e => visible.set(e.target, e.isIntersecting)), { rootMargin: '150px' });
+const isVis = el => visible.get(el) !== false;
+
+/* ================= shared room parts ================= */
+function wallMat(kind, tint, rx, ry) {
+  if (kind === 'concrete') return pbr('concrete_wall_008', rx / 2, ry / 2, { color: tint || '#ffffff', rough: 1, ns: .8, fallback: '#9a958e' });
+  return pbr(kind, rx / 1.6, ry / 1.6, { color: tint || '#ffffff', rough: 1, ns: .25, fallback: tint || '#ece7df' });
+}
+function floorMat(id, rx, ry, tint) { return pbr(id, rx, ry, { color: tint || '#ffffff', rough: .9, ns: .8, clearcoat: .15, ccr: .5, fallback: '#c9a77e' }); }
+function wallWithHole(W, H, T, hole, mat) { // hole: {x, y, w, h} in wall coords (x from centre, y from floor)
+  const g = new THREE.Group(); const L = -W / 2, Rr = W / 2, l = hole.x - hole.w / 2, r = hole.x + hole.w / 2;
+  g.add(plainBox(l - L, H, T, mat, (L + l) / 2, H / 2, 0), plainBox(Rr - r, H, T, mat, (r + Rr) / 2, H / 2, 0));
+  g.add(plainBox(hole.w, H - hole.y - hole.h, T, mat, hole.x, hole.y + hole.h + (H - hole.y - hole.h) / 2, 0));
+  if (hole.y > 0) g.add(plainBox(hole.w, hole.y, T, mat, hole.x, hole.y / 2, 0));
+  return g;
+}
+function windowFrame(w, h, mat, cols = 3) {
+  const g = new THREE.Group(), t = .045;
+  g.add(rbox(w, t, .06, mat, 0, h / 2 - t / 2, 0, .006), rbox(w, t, .06, mat, 0, -h / 2 + t / 2, 0, .006));
+  for (let i = 0; i <= cols; i++) g.add(rbox(t, h, .06, mat, -w / 2 + t / 2 + i * (w - t) / cols, 0, 0, .006));
+  g.add(rbox(w, t * .7, .05, mat, 0, h * .22, 0, .005));
+  return g;
+}
+function skyPlane(w, h) {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
+  const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#f6fbff'); gr.addColorStop(.62, '#fff8ec'); gr.addColorStop(.63, '#c9d3c2'); gr.addColorStop(1, '#aab79e');
+  x.fillStyle = gr; x.fillRect(0, 0, 64, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(2.2, 2.2, 2.2), toneMapped: true }));
+  m.castShadow = false; m.receiveShadow = false; return m;
+}
+function baseboard(len, mat) { return rbox(len, .08, .016, mat, 0, .04, 0, .003); }
+
+/* ================= init everything after assets ================= */
+await preload();
+
+/* ---------- 1. HERO ---------- */
+const hero = (() => {
+  const canvas = document.getElementById('heroCanvas'), stage = canvas.parentElement;
+  const R = makeRenderer(canvas, { exposure: 1.0 });
+  const S = new THREE.Scene(); S.background = new THREE.Color('#120e0b');
+  S.environment = envFrom(R, 'room'); S.environmentIntensity = .07;
+  const cam = new THREE.PerspectiveCamera(42, 1, .03, 60);
+  // front (dark) space
+  const frontWallM = wallMat('plastered_wall_02', '#4b4037', 8, 3.2);
+  const OW = LW + .064, OH = LH + .034;
+  const front = wallWithHole(8, 3, .14, { x: 0, y: 0, w: OW, h: OH }, frontWallM); S.add(front);
+  const fFloor = new THREE.Mesh(new THREE.PlaneGeometry(8, 7), floorMat('herringbone_parquet', 4, 3.5, '#9a7b62')); fFloor.rotation.x = -Math.PI / 2; fFloor.position.z = 3.5; fFloor.receiveShadow = true; S.add(fFloor);
+  const bbM = new THREE.MeshStandardMaterial({ color: '#3a302a', roughness: .6});
+  const bb1 = baseboard(3.55, bbM); bb1.position.set(-OW / 2 - 1.775 - .06, 0, .078); const bb2 = bb1.clone(); bb2.position.x = OW / 2 + 1.775 + .06; S.add(bb1, bb2);
+  const { group: door, pivot } = buildDoor('classic', 'alder', 'brass', { wallT: .14 }); S.add(door);
+  // bright room behind
+  const RW = 6, RD = 6, RH = 3;
+  const room = new THREE.Group(); S.add(room);
+  const rWall = wallMat('painted_plaster_wall', '#f3ebde', 6, 3);
+  const winHole = { x: .5, y: .35, w: 2.7, h: 2.3 };
+  const backW = wallWithHole(RW, RH, .14, winHole, rWall); backW.position.z = -RD; room.add(backW);
+  const lw = plainBox(.14, RH, RD, rWall, -RW / 2, RH / 2, -RD / 2), rw = plainBox(.14, RH, RD, rWall, RW / 2, RH / 2, -RD / 2); room.add(lw, rw);
+  const rFloor = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), floorMat('laminate_floor_02', 2.5, 2.5, '#fff3e4')); rFloor.rotation.x = -Math.PI / 2; rFloor.position.set(0, .002, -RD / 2); rFloor.receiveShadow = true; room.add(rFloor);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ color: '#f6f3ee', roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, RH, -RD / 2); room.add(ceil);
+  const frameM = new THREE.MeshStandardMaterial({ color: '#23201d', roughness: .45, metalness: .3 });
+  const wf = windowFrame(winHole.w, winHole.h, frameM, 4); wf.position.set(winHole.x, winHole.y + winHole.h / 2, -RD); room.add(wf);
+  const sky = skyPlane(9, 6); sky.position.set(winHole.x, 1.8, -RD - 1.6); room.add(sky);
+  const bbR = new THREE.MeshStandardMaterial({ color: '#f1ece4', roughness: .5});
+  const bL = baseboard(RD, bbR); bL.rotation.y = Math.PI / 2; bL.position.set(-RW / 2 + .078, 0, -RD / 2); const bR = bL.clone(); bR.position.x = RW / 2 - .078; room.add(bL, bR);
+  // furniture (real models)
+  const sofa = model('sofa_02', { w: 2.1 }); sofa.position.set(-.6, 0, -4.9); room.add(sofa);
+  const table = model('coffee_table_round_01', { h: .42 }); table.position.set(-.5, 0, -3.7); room.add(table);
+  const vase = model('ceramic_vase_01', { h: .3 }); vase.position.set(-.45, .42, -3.72); room.add(vase);
+  const plant = model('potted_plant_02', { h: 1.25 }); plant.position.set(-2.4, 0, -5.3); room.add(plant);
+  const chair = model('modern_arm_chair_01', { h: .8 }); chair.position.set(1.7, 0, -3.5); chair.rotation.y = -Math.PI / 2 - .5; room.add(chair);
+  const side = model('side_table_01', { h: .55 }); side.position.set(2.45, 0, -4.6); room.add(side);
+  const pic = model('hanging_picture_frame_01', { h: .8 }); pic.position.set(-RW / 2 + .09, 1.25, -3.2); pic.rotation.y = Math.PI / 2; room.add(pic);
+  // lights
+  const sun = new THREE.DirectionalLight('#fff0d6', 6.5); sun.position.set(2.6, 4.2, -11); sun.target.position.set(-.6, 0, -2.4); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 5, bottom: -3, near: 1, far: 20 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0003; sun.shadow.normalBias = .02; sun.shadow.radius = 4;
+  S.add(sun, sun.target);
+  const winLight = new THREE.PointLight('#fff1dc', 9, 9, 1.4); winLight.position.set(winHole.x, 1.6, -RD + .9); S.add(winLight);
+  const spot = new THREE.SpotLight('#ffd6a8', 22, 8, .4, .85, 1.6); spot.position.set(.5, 3.1, 1.5); spot.target.position.set(.05, 1.0, 0); spot.castShadow = true; spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -.0004; S.add(spot, spot.target);
+  const comp = makePost(R, S, cam, { ao: true, bloom: .28 });
+
+  const text = document.getElementById('heroText'), cap = document.getElementById('heroCap'), bar = document.getElementById('heroBar'), num = document.getElementById('heroNum'), hint = document.getElementById('scrollHint');
+  const sec = document.getElementById('hero'); io.observe(sec);
+  const t0 = performance.now();
+  const bgDark = new THREE.Color('#120e0b'), bgLight = new THREE.Color('#efe7da');
+  const paint = painter(R, S, cam, comp);
+  let lastP = -1, lastIe = -1;
+  function frame(now) {
+    if (!isVis(sec)) return;
+    const resized = fit(R, cam, stage, comp);
+    const rect = sec.getBoundingClientRect();
+    const p = clamp(-rect.top / (rect.height - innerHeight));
+    const ie = smooth(Math.min(1, (now - t0) / 2400));
+    const moving = resized || Math.abs(p - lastP) > 1e-5 || ie !== lastIe;
+    lastP = p; lastIe = ie;
+    if (!moving) { paint(false, now); return; }
+    const open = smooth(range(p, .1, .55));
+    const doorMoved = Math.abs(pivot.rotation.y + open * 1.72) > 1e-5 || resized;
+    pivot.rotation.y = -open * 1.72;
+    const walk = smooth(range(p, .38, 1));
+    const narrow = innerWidth < 900;
+    cam.position.set(lerp(narrow ? 0 : -.55, .1, walk), lerp(1.45, 1.5, walk), lerp(lerp(5.6, 4.2, ie), -1.6, walk));
+    cam.lookAt(lerp(narrow ? 0 : -.95, -.1, walk), lerp(1.05, 1.15, walk), lerp(0, -5, walk));
+    cam.fov = lerp(42, 50, walk); cam.updateProjectionMatrix();
+    S.background.copy(bgDark).lerp(bgLight, walk);
+    S.environmentIntensity = lerp(.07, .6, walk);
+    R.toneMappingExposure = lerp(.95, 1.2, walk);
+    const tOut = range(p, .05, .22);
+    text.style.opacity = ie * (1 - tOut); text.style.transform = `translateY(${-tOut * 60 + (1 - ie) * 30}px)`;
+    cap.style.opacity = range(p, .3, .45) * (1 - range(p, .8, .95)); cap.style.transform = `translateY(${(1 - range(p, .3, .45)) * 30}px)`;
+    hint.style.opacity = 1 - range(p, 0, .08);
+    bar.style.transform = `scaleX(${p})`; num.textContent = `0${Math.min(3, 1 + Math.floor(p * 3))} / 03`;
+    paint(true, now, doorMoved);
+  }
+  return { frame, warm: () => { fit(R, cam, stage, comp); warmComp(R, comp); } };
+})();
+
+/* ---------- 2. COLLECTION CARDS (shared offscreen renderer) ---------- */
+const cards = (() => {
+  const off = document.createElement('canvas');
+  const R = makeRenderer(off, { alpha: true, keep: true, exposure: 1.05 });
+  const S = new THREE.Scene(); S.environment = envFrom(R, 'studio'); S.environmentIntensity = .9;
+  const cam = new THREE.PerspectiveCamera(30, 302 / 424, .1, 30);
+  const key = new THREE.DirectionalLight('#fff4e4', 2.4); key.position.set(2, 3.6, 3); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.radius = 6; key.shadow.bias = -.0004; S.add(key);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.ShadowMaterial({ opacity: .25 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; S.add(ground);
+  const items = [...document.querySelectorAll('.card')].map((el, i) => {
+    const m = el.dataset.model;
+    const fin = { classic: 'alder', modern: 'graphite', hidden: 'white', veneer: 'walnut' }[m];
+    const hdl = { classic: 'brass', modern: 'black', hidden: 'chrome', veneer: 'black' }[m];
+    const d = buildDoor(m, fin, hdl, { wallColor: '#ebe5db' });
+    const holder = new THREE.Group(); holder.add(d.group);
+    if (m === 'hidden') { const wm = wallMat('painted_plaster_wall', '#efe9e0', 1.8, 2.4); holder.add(plainBox(.6, 2.4, .1, wm, -LW / 2 - .306, 1.2, 0), plainBox(.6, 2.4, .1, wm, LW / 2 + .306, 1.2, 0), plainBox(LW + .012, .39, .1, wm, 0, LH + .2, 0)); }
+    const cv = el.querySelector('canvas'), ctx = cv.getContext('2d');
+    const st = { hover: 0, target: 0 };
+    el.addEventListener('mouseenter', () => st.target = 1); el.addEventListener('mouseleave', () => st.target = 0);
+    el.addEventListener('click', () => { window.__setModel && window.__setModel(m); document.getElementById('configurator').scrollIntoView({ behavior: 'smooth' }); });
+    io.observe(el);
+    return { el, holder, pivot: d.pivot, cv, ctx, st, phase: i * 1.3, model: m, drawn: false };
+  });
+  function frame(now) {
+    for (const it of items) {
+      if (!isVis(it.el)) continue;
+      const w = it.cv.clientWidth, h = it.cv.clientHeight; if (!w) continue;
+      let dirty = !it.drawn;
+      if (it.cv.width !== Math.round(w * DPR)) { it.cv.width = Math.round(w * DPR); it.cv.height = Math.round(h * DPR); dirty = true; }
+      const dh = it.st.target - it.st.hover;
+      if (Math.abs(dh) > .002) { it.st.hover += dh * .1; dirty = true; } else it.st.hover = it.st.target;
+      if (!dirty) continue;
+      it.drawn = true;
+      if (R.getPixelRatio() !== DPR) R.setPixelRatio(DPR);
+      if (off.width !== it.cv.width || off.height !== it.cv.height) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+      S.add(it.holder);
+      const base = it.model === 'hidden' ? .22 : .42;
+      it.holder.rotation.y = base * (1 - it.st.hover) + it.st.hover * .12;
+      it.pivot.rotation.y = -it.st.hover * 1.05;
+      R.shadowMap.needsUpdate = true; stats.draws++;
+      cam.position.set(0, 1.05, 5.1); cam.lookAt(0, 1.02, 0);
+      R.render(S, cam); S.remove(it.holder);
+      it.ctx.clearRect(0, 0, it.cv.width, it.cv.height); it.ctx.drawImage(off, 0, 0);
+    }
+  }
+  return { frame, warm: () => { items.forEach(it => S.add(it.holder)); R.shadowMap.needsUpdate = true; R.render(S, cam); items.forEach(it => S.remove(it.holder)); } };
+})();
+
+/* ---------- 3. CONFIGURATOR ---------- */
+const conf = (() => {
+  const canvas = document.getElementById('confCanvas'), view = document.getElementById('confView');
+  const R = makeRenderer(canvas, { exposure: 1.05 });
+  const S = new THREE.Scene(); S.background = new THREE.Color('#2b241d'); S.fog = new THREE.Fog('#2b241d', 6, 13);
+  S.environment = envFrom(R, 'studio'); S.environmentIntensity = .85;
+  const cam = new THREE.PerspectiveCamera(32, 1, .05, 40); cam.position.set(1.3, 1.25, 4.6);
+  const ctl = new OrbitControls(cam, canvas); ctl.target.set(0, 1.0, 0); ctl.enableDamping = true; ctl.enablePan = false;
+  Object.assign(ctl, { minDistance: 1.6, maxDistance: 6.5, minPolarAngle: .7, maxPolarAngle: 1.62, autoRotate: true, autoRotateSpeed: .8 });
+  canvas.addEventListener('pointerdown', () => ctl.autoRotate = false);
+  let dirty = true, visT = 0, shadowDirty = true;
+  const key = new THREE.DirectionalLight('#fff3e2', 3); key.position.set(2.5, 4.2, 3); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.bias = -.0003; key.shadow.radius = 5; key.shadow.normalBias = .01;
+  Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 3, bottom: -1 });
+  const rim = new THREE.DirectionalLight('#c7d4ff', .9); rim.position.set(-3, 2.2, -3);
+  S.add(key, rim);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(9, 64), floorMat('herringbone_parquet', 6, 6, '#7d6250')); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; S.add(floor);
+  const state = { model: 'classic', finish: 'alder', handle: 'brass', open: 0, target: 0 };
+  let cur = null;
+  const wallTint = () => FIN[state.finish].plain ? FIN[state.finish].plain : '#e9e4dc';
+  function rebuild() {
+    if (cur) S.remove(cur.group);
+    cur = buildDoor(state.model, state.finish, state.handle, { wallColor: wallTint() });
+    if (state.model === 'hidden') {
+      const wm = new THREE.MeshStandardMaterial({ color: wallTint(), roughness: .7});
+      cur.group.add(plainBox(.5, 2.3, .1, wm, -LW / 2 - .256, 1.15, 0), plainBox(.5, 2.3, .1, wm, LW / 2 + .256, 1.15, 0), plainBox(LW + .012, .29, .1, wm, 0, LH + .15, 0));
+    }
+    S.add(cur.group); cur.pivot.rotation.y = -smooth(clamp(state.open)) * 1.6; dirty = true; shadowDirty = true;
+    const fname = state.model === 'hidden' ? 'под покраску в цвет стены' : (state.model === 'veneer' && FIN[state.finish].plain ? 'дуб беленый' : FIN[state.finish].name.toLowerCase());
+    document.getElementById('sumText').textContent = `${{ classic: 'Классика', modern: 'Современная', hidden: 'Скрытая', veneer: 'Шпон' }[state.model]} · ${fname}`;
+    document.getElementById('finishName').textContent = FIN[state.finish].name + ' · фурнитура: ' + HANDLES[state.handle].name.toLowerCase();
+  }
+  const fWrap = document.getElementById('optFinish');
+  for (const [k, f] of Object.entries(FIN)) { const b = document.createElement('button'); b.className = 'sw' + (k === state.finish ? ' on' : ''); b.style.background = f.swatch; b.title = f.name; b.onclick = () => { state.finish = k; [...fWrap.children].forEach(x => x.classList.toggle('on', x === b)); rebuild(); }; fWrap.appendChild(b); }
+  const hWrap = document.getElementById('optHandle');
+  for (const [k, h] of Object.entries(HANDLES)) { const b = document.createElement('button'); b.className = 'sw' + (k === state.handle ? ' on' : ''); b.style.background = h.color; b.title = h.name; b.onclick = () => { state.handle = k; [...hWrap.children].forEach(x => x.classList.toggle('on', x === b)); rebuild(); }; hWrap.appendChild(b); }
+  const mWrap = document.getElementById('optModel');
+  function setModel(m) { state.model = m; [...mWrap.children].forEach(x => x.classList.toggle('on', x.dataset.v === m)); rebuild(); }
+  [...mWrap.children].forEach(b => b.onclick = () => setModel(b.dataset.v));
+  window.__setModel = setModel;
+  const bOpen = document.getElementById('btnOpen');
+  bOpen.onclick = () => { state.target = state.target ? 0 : 1; bOpen.textContent = state.target ? 'Закрыть дверь' : 'Открыть дверь'; };
+  document.getElementById('btnReset').onclick = () => { cam.position.set(0, 1.15, 4.6); ctl.target.set(0, 1.0, 0); ctl.autoRotate = false; dirty = true; };
+  document.getElementById('btnClose').onclick = () => { cam.position.set(.55, 1.15, 1.35); ctl.target.set(.25, .95, 0); ctl.autoRotate = false; dirty = true; };
+  rebuild(); io.observe(view);
+  const comp = makePost(R, S, cam, { ao: true, bloom: 0 });
+  const paint = painter(R, S, cam, comp);
+  ctl.addEventListener('change', () => dirty = true);
+  function frame(now) {
+    if (!isVis(view)) return;
+    if (fit(R, cam, view, comp)) { dirty = true; shadowDirty = true; }
+    if (ctl.autoRotate && (visT += 1) > 60 * 14) ctl.autoRotate = false; // one slow turn, then rest
+    const d = state.target - state.open;
+    let sh = shadowDirty;
+    if (Math.abs(d) > .001) { state.open += d * .06; cur.pivot.rotation.y = -smooth(clamp(state.open)) * 1.6; dirty = true; sh = true; }
+    ctl.update();
+    paint(dirty, now, sh); dirty = false; shadowDirty = false;
+  }
+  return { frame, warm: () => { fit(R, cam, view, comp); warmComp(R, comp); } };
+})();
+
+/* ---------- 4. INDIVIDUAL: macro close-up of lever and veneer ---------- */
+const band = (() => {
+  const canvas = document.getElementById('woodBand'), sec = canvas.parentElement;
+  const R = makeRenderer(canvas, { exposure: 1 });
+  const S = new THREE.Scene(); S.background = new THREE.Color('#1c1712'); S.environment = envFrom(R, 'studio'); S.environmentIntensity = .35;
+  const cam = new THREE.PerspectiveCamera(28, 1, .02, 20);
+  const { group } = buildDoor('classic', 'walnut', 'brass'); S.add(group);
+  const sp = new THREE.SpotLight('#ffcf94', 26, 6, .5, .8, 1.5); sp.position.set(1.1, 1.8, 1.4); sp.target.position.set(.3, .95, 0); sp.castShadow = true; sp.shadow.mapSize.set(1024, 1024); S.add(sp, sp.target);
+  io.observe(sec);
+  let lastP = -1;
+  function frame(now) {
+    if (!isVis(sec)) return;
+    const resized = fit(R, cam, canvas);
+    const r = sec.getBoundingClientRect(); const p = clamp(1 - (r.top + r.height) / (innerHeight + r.height));
+    if (!resized && Math.abs(p - lastP) < 1e-4) return;
+    lastP = p;
+    cam.position.set(lerp(.85, .5, p), lerp(1.05, .98, p), lerp(.95, .55, p)); cam.lookAt(.31, .95, .02);
+    if (resized) R.shadowMap.needsUpdate = true;
+    R.render(S, cam); stats.draws++;
+  }
+  return { frame, warm: () => { fit(R, cam, canvas); R.shadowMap.needsUpdate = true; R.render(S, cam); } };
+})();
+
+/* ---------- 5. ROOM TOUR ---------- */
+const tour = (() => {
+  const canvas = document.getElementById('tourCanvas'), view = document.getElementById('tourView');
+  const R = makeRenderer(canvas, { exposure: 1.25 });
+  const S = new THREE.Scene(); S.background = new THREE.Color('#e9e3d8'); S.environment = envFrom(R, 'room'); S.environmentIntensity = .95;
+  const cam = new THREE.PerspectiveCamera(60, 1, .03, 30);
+  const RW = 5.2, RD = 5.6, RH = 2.85, DX = .6;
+  const PRESETS = [
+    { wall: ['painted_plaster_wall', '#ffffff'], floor: ['laminate_floor_02', '#fff6ea'], door: 'classic', fin: 'white', hdl: 'black' },
+    { wall: ['painted_plaster_wall', '#eadbc5'], floor: ['herringbone_parquet', '#c6966a'], door: 'classic', fin: 'alder', hdl: 'brass' },
+    { wall: ['concrete', '#d8d4cf'], floor: ['laminate_floor_02', '#9c8571'], door: 'modern', fin: 'graphite', hdl: 'black' },
+    { wall: ['painted_plaster_wall', '#fbf8f3'], floor: ['laminate_floor_02', '#fff6ea'], door: 'hidden', fin: 'white', hdl: 'chrome' },
+  ];
+  const roomG = new THREE.Group(); S.add(roomG);
+  const OW = LW + .064, OH = LH + .034;
+  const winHole = { x: -.3, y: .7, w: 1.9, h: 1.75 };
+  const frameM = new THREE.MeshStandardMaterial({ color: '#f2f0ec', roughness: .4 });
+  const sky = skyPlane(8, 5); sky.rotation.y = Math.PI / 2; sky.position.set(-RW / 2 - 1.5, 1.6, winHole.x); S.add(sky);
+  const wf = windowFrame(winHole.w, winHole.h, frameM, 2); wf.rotation.y = Math.PI / 2; wf.position.set(-RW / 2, winHole.y + winHole.h / 2, winHole.x); S.add(wf);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), new THREE.MeshStandardMaterial({ color: '#f7f5f1', roughness: 1 })); ceil.rotation.x = Math.PI / 2; ceil.position.y = RH; S.add(ceil);
+  const corr = new THREE.Mesh(new THREE.BoxGeometry(2.2, RH, 2.6), new THREE.MeshStandardMaterial({ color: '#d9d1c4', roughness: 1, side: THREE.BackSide })); corr.position.set(DX, RH / 2, -RD / 2 - 1.36); S.add(corr);
+  // furniture
+  const sofa = model('sofa_02', { w: 2.1 }); sofa.position.set(RW / 2 - .55, 0, .7); sofa.rotation.y = -Math.PI / 2; S.add(sofa);
+  const table = model('coffee_table_round_01', { h: .42 }); table.position.set(1.1, 0, .7); S.add(table);
+  const vase = model('ceramic_vase_01', { h: .28 }); vase.position.set(1.12, .42, .66); S.add(vase);
+  const chair = model('modern_arm_chair_01', { h: .8 }); chair.position.set(-1.45, 0, 1.4); chair.rotation.y = .9; S.add(chair);
+  const plant = model('potted_plant_02', { h: 1.2 }); plant.position.set(-2.05, 0, -2.2); S.add(plant);
+  const side = model('side_table_01', { h: .55 }); side.position.set(-.9, 0, 2.2); S.add(side);
+  const pic = model('hanging_picture_frame_01', { h: .75 }); pic.position.set(RW / 2 - .08, 1.5, .7); pic.rotation.y = -Math.PI / 2; S.add(pic);
+  // lights
+  const sun = new THREE.DirectionalLight('#fff1d9', 5.5); sun.position.set(-8, 4.2, -1.2); sun.target.position.set(.6, 0, .2); sun.castShadow = true;
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0003; sun.shadow.normalBias = .02; sun.shadow.radius = 4; S.add(sun, sun.target);
+  const wl = new THREE.PointLight('#fff3e2', 7, 8, 1.4); wl.position.set(-RW / 2 + .9, 1.6, winHole.x); S.add(wl);
+  const lampL = new THREE.PointLight('#ffd29a', 1.2, 4, 2); lampL.position.set(1.2, 2.3, .6); S.add(lampL);
+  let door = null, doorOpen = 0, doorTarget = 0, tDirty = true, tShadow = true, autoUntil = 0;
+  function apply(i) {
+    const P = PRESETS[i];
+    roomG.clear();
+    const wm = wallMat(P.wall[0], P.wall[1], 5.4, 2.9);
+    const back = wallWithHole(RW, RH, .12, { x: DX, y: 0, w: OW, h: OH }, wm); back.position.z = -RD / 2; roomG.add(back);
+    const left = wallWithHole(RD, RH, .12, { x: -winHole.x, y: winHole.y, w: winHole.w, h: winHole.h }, wm); left.rotation.y = Math.PI / 2; left.position.x = -RW / 2; roomG.add(left);
+    roomG.add(plainBox(.12, RH, RD, wm, RW / 2, RH / 2, 0), plainBox(RW, RH, .12, wm, 0, RH / 2, RD / 2));
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), floorMat(P.floor[0], RW / 2, RD / 2, P.floor[1])); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; roomG.add(fl);
+    const bbm = new THREE.MeshStandardMaterial({ color: P.wall[0] === 'concrete' ? '#3a3a3c' : '#f3f0eb', roughness: .5});
+    const b1 = baseboard(RW, bbm); b1.position.z = RD / 2 - .07; b1.rotation.y = Math.PI; const b2 = baseboard(RD, bbm); b2.rotation.y = -Math.PI / 2; b2.position.x = RW / 2 - .07; roomG.add(b1, b2);
+    if (door) S.remove(door.group);
+    door = buildDoor(P.door, P.fin, P.hdl, { wallColor: P.wall[1], wallT: .12 });
+    door.group.position.set(DX, 0, -RD / 2); S.add(door.group); doorOpen = 0; doorTarget = 0; tDirty = true; tShadow = true;
+  }
+  apply(0);
+  const list = document.getElementById('tourList');
+  [...list.children].forEach(b => b.onclick = () => { [...list.children].forEach(x => x.classList.toggle('on', x === b)); apply(+b.dataset.i); });
+  let yaw = .25, pitch = -.05, drag = null, lastInteract = 0;
+  view.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch, moved: 0 }; view.setPointerCapture(e.pointerId); lastInteract = performance.now(); });
+  view.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy)); yaw = drag.yaw + dx * .005; pitch = clamp(drag.pitch + dy * .003, -.45, .35); lastInteract = performance.now(); });
+  const ray = new THREE.Raycaster();
+  view.addEventListener('pointerup', e => {
+    if (drag && drag.moved < 6 && door) { const r = view.getBoundingClientRect(); ray.setFromCamera(new V2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam); if (ray.intersectObject(door.group, true).length) doorTarget = doorTarget ? 0 : 1; }
+    drag = null;
+  });
+  io.observe(view);
+  const comp = makePost(R, S, cam, { ao: true, bloom: .22 });
+  const paint = painter(R, S, cam, comp);
+  let lastYaw = 1e9, lastPitch = 1e9, wasVis = false;
+  function frame(now) {
+    const vis = isVis(view);
+    if (vis && !wasVis) autoUntil = now + 7000; // gentle look-around for a few seconds when the section appears
+    wasVis = vis; if (!vis) return;
+    if (fit(R, cam, view, comp)) { tDirty = true; tShadow = true; }
+    if (!drag && now < autoUntil && now - lastInteract > 2500) yaw += .0016;
+    const d = doorTarget - doorOpen;
+    if (Math.abs(d) > .001) { doorOpen += d * .06; door.pivot.rotation.y = -smooth(clamp(doorOpen)) * 1.5; tDirty = true; tShadow = true; }
+    if (yaw !== lastYaw || pitch !== lastPitch) {
+      lastYaw = yaw; lastPitch = pitch; tDirty = true;
+      cam.position.set(Math.sin(yaw) * 1.3, 1.55, Math.cos(yaw) * 1.3 + .5);
+      cam.lookAt(cam.position.x - Math.sin(yaw) * 3, 1.3 + pitch * 3, cam.position.z - Math.cos(yaw) * 3);
+    }
+    paint(tDirty, now, tShadow); tDirty = false; tShadow = false;
+  }
+  return { frame, warm: () => { fit(R, cam, view, comp); warmComp(R, comp); } };
+})();
+
+/* ---------- 6. ABOUT: stack of real finish samples ---------- */
+const about = (() => {
+  const canvas = document.getElementById('aboutCanvas'), el = canvas.parentElement;
+  const R = makeRenderer(canvas, { exposure: 1.05 });
+  const S = new THREE.Scene(); S.background = new THREE.Color('#e7dfd2'); S.environment = envFrom(R, 'studio'); S.environmentIntensity = .9;
+  const cam = new THREE.PerspectiveCamera(28, 1, .02, 20);
+  const stack = new THREE.Group(); S.add(stack);
+  ['walnut', 'alder', 'pine', 'oak', 'white', 'graphite'].forEach((f, i) => { const b = rbox(.62, .036, .38, finMat(f, .62, .38), 0, .018 + i * .038, 0, .006); b.rotation.y = (i - 2.5) * .085; stack.add(b); });
+  const key = new THREE.DirectionalLight('#fff3e2', 2.6); key.position.set(1.5, 2.6, 1.4); key.castShadow = true; key.shadow.radius = 6; key.shadow.mapSize.set(1024, 1024); S.add(key);
+  const g = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.MeshStandardMaterial({ color: '#e7dfd2', roughness: 1 })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; S.add(g);
+  io.observe(el);
+  let lastT = 0;
+  cam.position.set(.9, .62, .95); cam.lookAt(0, .1, 0);
+  function frame(now) {
+    if (!isVis(el)) return;
+    const resized = fit(R, cam, el);
+    if (!resized && now - lastT < 33) return; // 30 fps is plenty for a slow turntable
+    lastT = now;
+    stack.rotation.y = now / 7000;
+    R.shadowMap.needsUpdate = true;
+    R.render(S, cam); stats.draws++;
+  }
+  return { frame, warm: () => { fit(R, cam, el); R.shadowMap.needsUpdate = true; R.render(S, cam); } };
+})();
+
+/* ---------- loop, header, reveals, counters ---------- */
+const hd = document.getElementById('hd'), heroSec = document.getElementById('hero');
+// compile all shaders while the loading screen is still up (avoids hitches on first scroll)
+for (const s of [hero, cards, conf, band, tour, about]) { try { s.warm(); } catch (e) { console.warn(e); } await new Promise(r => setTimeout(r, 0)); }
+loaderEl.classList.add('done');
+document.body.classList.add('ready');
+let lastNow = performance.now(), slow = 0, fastRun = 0, solid = null;
+function loop(now) {
+  const dt = now - lastNow; lastNow = now;
+  const s = heroSec.getBoundingClientRect().bottom < 90; if (s !== solid) { solid = s; hd.classList.toggle('solid', s); }
+  const before = stats.draws;
+  hero.frame(now); cards.frame(now); conf.frame(now); band.frame(now); tour.frame(now); about.frame(now);
+  // adaptive resolution: if frames that actually drew are slow, step the pixel ratio down
+  if (stats.draws > before && document.visibilityState === 'visible') {
+    if (dt > 26) slow++; else slow = Math.max(0, slow - 1);
+    if (slow > 24 && DPR > .75) { DPR = Math.max(.75, +(DPR - .25).toFixed(2)); slow = 0; }
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__ready = true;
+
+const rio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); rio.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach((el, i) => { el.style.transitionDelay = (i % 4) * .08 + 's'; rio.observe(el); });
+const cio = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; cio.unobserve(e.target);
+  e.target.querySelectorAll('[data-count]').forEach(b => {
+    const to = +b.dataset.count, from = b.dataset.plain ? 1900 : 0, suf = b.dataset.suf || '', t0 = performance.now();
+    (function step(n) { const t = clamp((n - t0) / 1600); b.textContent = Math.round(lerp(from, to, 1 - Math.pow(1 - t, 3))) + suf; if (t < 1) requestAnimationFrame(step); })(t0);
+  });
+}), { threshold: .4 });
+document.querySelectorAll('.stats').forEach(s => cio.observe(s));
+
+</script>
 </body>
 </html>
